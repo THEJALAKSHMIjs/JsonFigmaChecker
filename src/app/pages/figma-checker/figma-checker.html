@@ -1,0 +1,71 @@
+<div class="figma-checker fade-in">
+  <div class="page-header">
+    <div class="header-titles">
+      <h2>Figma Checker</h2>
+      <p>Upload a Developed screenshot and the Original Figma design to check for discrepancies.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+      <button class="btn btn-compare action-button" (click)="compareImages()" [disabled]="!developedUrl() || !originalUrl() || isAnalyzing()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Compare
+      </button>
+      <button class="btn btn-clear action-button" (click)="clear()" [disabled]="!developedUrl() && !originalUrl() && !textDiffResult()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+        Clear Images
+      </button>
+    </div>
+  </div>
+
+  <div class="status-banner" *ngIf="isPerfectMatch()">
+    <div class="success-message fade-in">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      There are no differences. Your Developed UI perfectly matches the Figma design.
+    </div>
+  </div>
+
+  <!-- Upload Zones -->
+  <div class="upload-grid">
+    <div class="upload-column">
+      <h3>Developed UI</h3>
+      <div class="link-input-group">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        <input type="text" class="link-input" placeholder="Paste Developed Link (optional)" [(ngModel)]="developedLink">
+      </div>
+      <app-drag-drop-upload 
+        [previewUrl]="developedUrl()" 
+        (fileLoaded)="onDevelopedLoaded($event)"></app-drag-drop-upload>
+    </div>
+
+    <div class="upload-column">
+      <h3>Original Figma</h3>
+      <div class="link-input-group">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        <input type="text" class="link-input" placeholder="Paste Figma Link (optional)" [(ngModel)]="originalLink">
+      </div>
+      <app-drag-drop-upload 
+        [previewUrl]="originalUrl()" 
+        (fileLoaded)="onOriginalLoaded($event)"></app-drag-drop-upload>
+    </div>
+  </div>
+
+  <!-- Diff Viewer -->
+  <div class="diff-result-section fade-in" [class.visible]="isAnalyzing() || (textDiffResult() && !isPerfectMatch())">
+    <div class="result-header">
+      <h3>Comparison Results</h3>
+    </div>
+    
+    <div class="text-results-container">
+      <div class="loader" *ngIf="isAnalyzing()">
+        <div class="spinner"></div>
+        <p>Analyzing images pixel by pixel...</p>
+      </div>
+
+      <div class="analysis-content" *ngIf="textDiffResult() && !isPerfectMatch()">
+        <div class="error-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <div class="prose">{{ textDiffResult() }}</div>
+      </div>
+    </div>
+  </div>
+</div>

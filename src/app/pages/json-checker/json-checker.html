@@ -1,0 +1,87 @@
+<div class="json-checker fade-in">
+  <div class="page-header">
+    <div class="header-titles">
+      <h2>JSON Checker</h2>
+      <p>Compare two JSON payloads side-by-side to highlight additions and removals.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+      <button class="btn btn-compare action-button" (click)="compare()" [disabled]="!leftJson() || !rightJson()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Compare
+      </button>
+      <button class="btn btn-clear action-button" (click)="clear()" [disabled]="!leftJson() && !rightJson()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+        Clear Fields
+      </button>
+    </div>
+  </div>
+
+  <div class="status-banner" *ngIf="isSuccess()">
+    <div class="success-message fade-in">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      your json is correct
+    </div>
+  </div>
+
+  <div class="editor-container">
+    <!-- Left Input Pane -->
+    <div class="pane input-pane">
+      <div class="pane-header">
+        <h3>Original JSON</h3>
+        <span class="error-badge" *ngIf="errorLeft()">Invalid</span>
+      </div>
+      <textarea 
+        class="json-input" 
+        [class.has-error]="errorLeft()"
+        [(ngModel)]="leftJson" 
+        (blur)="formatInput()"
+        placeholder="Paste your original JSON here..."></textarea>
+      <div class="error-message" *ngIf="errorLeft()">{{ errorLeft() }}</div>
+    </div>
+
+    <!-- Central Diff / Divider -->
+    <div class="diff-indicator">
+      <div class="divider-line"></div>
+      <div class="icon-circle">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"></path></svg>
+      </div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Right Input Pane -->
+    <div class="pane input-pane">
+      <div class="pane-header">
+        <h3>Updated JSON</h3>
+        <span class="error-badge" *ngIf="errorRight()">Invalid</span>
+      </div>
+      <textarea 
+        class="json-input" 
+        [class.has-error]="errorRight()"
+        [(ngModel)]="rightJson"
+        (blur)="formatInput()"
+        placeholder="Paste your modified JSON here..."></textarea>
+      <div class="error-message" *ngIf="errorRight()">{{ errorRight() }}</div>
+    </div>
+  </div>
+
+  <!-- Diff Output Viewer -->
+  <div class="diff-output-container fade-in" *ngIf="diffResult() && diffResult()!.length > 0">
+    <div class="pane-header">
+      <h3>Differences Found</h3>
+      <div class="legend">
+        <span class="legend-item added"><span class="dot"></span> Added</span>
+        <span class="legend-item removed"><span class="dot"></span> Removed</span>
+      </div>
+    </div>
+    
+    <div class="diff-viewer root">
+      <ng-container *ngFor="let part of diffResult()">
+        <span 
+          class="diff-chunk" 
+          [class.chunk-added]="part.added" 
+          [class.chunk-removed]="part.removed"
+        >{{ part.value }}</span>
+      </ng-container>
+    </div>
+  </div>
+</div>
